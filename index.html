@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrickCanvas – LEGO Mosaic Studio</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <span class="stud s1"></span><span class="stud s2"></span>
+      <span class="stud s3"></span><span class="stud s4"></span>
+    </div>
+    <div class="brand-text">
+      <h1>BrickCanvas</h1>
+      <p class="tagline" data-i18n="tagline">Fra foto til LEGO-mosaik</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+      <button type="button" data-lang="da" class="active">DA</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+
+    <section class="card">
+      <h2 data-i18n="imagesTitle">Billeder</h2>
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button">
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        <div class="drop-icon" aria-hidden="true">＋</div>
+        <p data-i18n="dropHint">Træk billeder herind, eller klik for at vælge</p>
+      </div>
+      <ul id="imageList" class="image-list"></ul>
+      <p class="muted" id="noImagesHint" data-i18n="noImages">Ingen billeder endnu</p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="sizeTitle">Størrelse</h2>
+      <div class="field-row">
+        <label for="widthInput" data-i18n="widthLabel">Bredde (studs)</label>
+        <input type="number" id="widthInput" min="8" max="400" step="1" value="48">
+      </div>
+      <div class="field-row">
+        <label class="checkbox">
+          <input type="checkbox" id="autoHeight" checked>
+          <span data-i18n="autoHeight">Auto (bevar proportioner)</span>
+        </label>
+      </div>
+      <div class="field-row" id="heightRow" hidden>
+        <label for="heightInput" data-i18n="heightStuds">Højde (studs)</label>
+        <input type="number" id="heightInput" min="8" max="400" step="1" value="48">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="partTitle">Deltype</h2>
+      <div class="segmented" id="partSwitch">
+        <button type="button" data-part="plate" class="active">1×1 Plate</button>
+        <button type="button" data-part="tile">1×1 Tile</button>
+        <button type="button" data-part="brick">1×1 Brick</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="adjustTitle">Justeringer</h2>
+
+      <div class="field">
+        <div class="field-head"><label for="brightness" data-i18n="brightness">Lysstyrke</label><output id="brightnessOut">100%</output></div>
+        <input type="range" id="brightness" min="40" max="160" value="100">
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="contrast" data-i18n="contrast">Kontrast</label><output id="contrastOut">100%</output></div>
+        <input type="range" id="contrast" min="40" max="160" value="100">
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="saturation" data-i18n="saturation">Mætning</label><output id="saturationOut">100%</output></div>
+        <input type="range" id="saturation" min="0" max="200" value="100">
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" id="dithering">
+        <span data-i18n="dithering">Dithering (blødere farveovergange)</span>
+      </label>
+
+      <h3 class="sub" data-i18n="backgroundTitle">Baggrund</h3>
+      <div class="field-row">
+        <select id="bgMode">
+          <option value="off" data-i18n="bgOff">Behold baggrund</option>
+          <option value="auto" data-i18n="bgAuto">Fjern automatisk</option>
+          <option value="color" data-i18n="bgColor">Fjern valgt farve</option>
+        </select>
+      </div>
+      <div id="bgOptions" hidden>
+        <div class="field-row" id="bgColorRow" hidden>
+          <label for="bgColor" data-i18n="bgPick">Farve der fjernes</label>
+          <input type="color" id="bgColor" value="#ffffff">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="bgTolerance" data-i18n="bgTolerance">Tolerance</label><output id="bgToleranceOut">20</output></div>
+          <input type="range" id="bgTolerance" min="0" max="100" value="20">
+        </div>
+        <div class="field-row">
+          <label for="bgAction" data-i18n="bgAction">Erstat med</label>
+          <select id="bgAction">
+            <option value="empty" data-i18n="bgActionEmpty">Tomme studs</option>
+            <option value="color" data-i18n="bgActionColor">Farve</option>
+          </select>
+        </div>
+        <div class="field-row" id="bgFillRow" hidden>
+          <label for="bgFill" data-i18n="bgFill">Baggrundsfarve</label>
+          <input type="color" id="bgFill" value="#F4F4F4">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="colorsTitle">Farver</h2>
+      <div class="palette-toolbar">
+        <button type="button" id="paletteAll" class="mini" data-i18n="colorsAll">Alle</button>
+        <button type="button" id="paletteNone" class="mini" data-i18n="colorsNone">Ingen</button>
+        <span id="paletteCount" class="muted"></span>
+      </div>
+      <div id="paletteGrid" class="palette-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="exportTitle">Eksport</h2>
+      <button type="button" id="exportZip" class="btn primary block" data-i18n="exportZip">Eksportér alt som ZIP</button>
+      <div class="export-row">
+        <button type="button" id="exportPng" class="btn" data-i18n="exportPng">Mosaik PNG</button>
+        <button type="button" id="exportPdf" class="btn" data-i18n="exportPdf">Byggeplan PDF</button>
+        <button type="button" id="exportCsv" class="btn" data-i18n="exportCsv">Materialeliste CSV</button>
+      </div>
+      <div class="progress" id="exportProgress" hidden><div class="progress-bar" id="exportProgressBar"></div><span id="exportProgressText"></span></div>
+    </section>
+
+  </aside>
+
+  <!-- ================= WORKSPACE ================= -->
+  <section class="workspace">
+
+    <div class="tabs" id="tabs" role="tablist">
+      <button type="button" data-tab="preview" class="active" data-i18n="tabPreview">Forhåndsvisning</button>
+      <button type="button" data-tab="plan" data-i18n="tabPlan">Byggeplan</button>
+      <button type="button" data-tab="parts" data-i18n="tabParts">Materialeliste</button>
+    </div>
+
+    <!-- Preview -->
+    <div class="tab-panel" id="tab-preview">
+      <div class="panel-toolbar">
+        <div class="zoom-controls">
+          <button type="button" id="zoomOut" class="mini" title="Zoom ud">−</button>
+          <button type="button" id="zoomIn" class="mini" title="Zoom ind">＋</button>
+          <button type="button" id="zoomFit" class="mini" data-i18n="fit">Tilpas</button>
+        </div>
+        <span class="muted" data-i18n="editHint">Klik på en stud for at ændre farven.</span>
+      </div>
+      <div class="canvas-wrap" id="previewWrap">
+        <canvas id="previewCanvas"></canvas>
+        <div class="empty-state" id="previewEmpty">
+          <div class="empty-stud" aria-hidden="true"></div>
+          <p data-i18n="emptyPreview">Tilføj et billede for at komme i gang</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan -->
+    <div class="tab-panel" id="tab-plan" hidden>
+      <div class="panel-toolbar">
+        <label for="sectionSelect" data-i18n="planSection">Sektion</label>
+        <select id="sectionSelect"></select>
+        <span class="muted" id="planMeta"></span>
+      </div>
+      <div class="canvas-wrap plan-wrap">
+        <canvas id="planCanvas"></canvas>
+      </div>
+      <div class="steps-block">
+        <h3 data-i18n="stepsTitle">Byggesekvens</h3>
+        <div id="stepsList" class="steps-list"></div>
+      </div>
+    </div>
+
+    <!-- Parts -->
+    <div class="tab-panel" id="tab-parts" hidden>
+      <div id="partsTable" class="parts-table"></div>
+    </div>
+
+    <div class="statusbar" id="statusbar"></div>
+  </section>
+</main>
+
+<!-- ================= CROP MODAL ================= -->
+<div class="modal" id="cropModal" hidden>
+  <div class="modal-box">
+    <h2 data-i18n="cropTitle">Beskær billede</h2>
+    <p class="muted" data-i18n="cropHint">Træk et rektangel for at vælge det område, der skal bruges.</p>
+    <div class="crop-wrap"><canvas id="cropCanvas"></canvas></div>
+    <div class="modal-actions">
+      <button type="button" id="cropReset" class="btn" data-i18n="cropReset">Nulstil</button>
+      <button type="button" id="cropCancel" class="btn" data-i18n="cancel">Annullér</button>
+      <button type="button" id="cropApply" class="btn primary" data-i18n="cropApply">Anvend</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= COLOR EDIT POPOVER ================= -->
+<div class="popover" id="editPopover" hidden>
+  <div class="popover-head">
+    <span id="popoverTitle">Stud</span>
+    <button type="button" id="popoverClose" class="mini">✕</button>
+  </div>
+  <div class="popover-swatches" id="popoverSwatches"></div>
+  <button type="button" id="popoverClear" class="mini block" data-i18n="clearStud">Gør tom</button>
+</div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="js/palette-data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/color.js"></script>
+<script src="js/mosaic.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
